@@ -16,6 +16,7 @@ export default [
     ignores: [
       "node_modules/**",
       ".next/**",
+      ".remotion/**",
       "out/**",
       "build/**",
       "next-env.d.ts",

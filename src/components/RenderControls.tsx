@@ -6,16 +6,15 @@ import { Button } from "./Button";
 import { InputContainer } from "./Container";
 import { DownloadButton } from "./DownloadButton";
 import { ErrorComp } from "./Error";
-import { Input } from "./Input";
 import { ProgressBar } from "./ProgressBar";
 import { Spacing } from "./Spacing";
 
 export const RenderControls: React.FC<{
-  text: string;
-  setText: React.Dispatch<React.SetStateAction<string>>;
   inputProps: z.infer<typeof CompositionProps>;
-}> = ({ text, setText, inputProps }) => {
+  disabledReason?: string;
+}> = ({ inputProps, disabledReason }) => {
   const { renderMedia, state, undo } = useRendering(COMP_NAME, inputProps);
+  const disabled = state.status === "invoking" || Boolean(disabledReason);
 
   return (
     <InputContainer>
@@ -23,20 +22,18 @@ export const RenderControls: React.FC<{
       state.status === "invoking" ||
       state.status === "error" ? (
         <>
-          <Input
-            disabled={state.status === "invoking"}
-            setText={setText}
-            text={text}
-          ></Input>
           <AlignEnd className="mt-4">
             <Button
-              disabled={state.status === "invoking"}
+              disabled={disabled}
               loading={state.status === "invoking"}
               onClick={renderMedia}
             >
-              Render video
+              Reel rendern
             </Button>
           </AlignEnd>
+          {disabledReason ? (
+            <p className="mt-3 text-sm text-white/50">{disabledReason}</p>
+          ) : null}
           {state.status === "invoking" ? (
             <>
               <Spacing></Spacing>
@@ -48,18 +45,15 @@ export const RenderControls: React.FC<{
                   marginBottom: 8,
                 }}
               >
-                <div style={{ color: "#666" }}>
+                <div className="text-white/70">
                   {state.phase}
                   {state.progress < 1
                     ? ` ${Math.max(Math.round(state.progress * 100), 1)}%`
                     : null}
                 </div>
                 <div
-                  style={{
-                    color: "#999",
-                    fontSize: 12,
-                    visibility: state.subtitle ? "visible" : "hidden",
-                  }}
+                  className="text-xs text-white/40"
+                  style={{ visibility: state.subtitle ? "visible" : "hidden" }}
                 >
                   {state.subtitle ?? "\u00A0"}
                 </div>

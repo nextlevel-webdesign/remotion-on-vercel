@@ -8,13 +8,40 @@ import { waitUntil } from "@vercel/functions";
 import { COMP_NAME } from "../../../../types/constants";
 import { RenderRequest } from "../../../../types/schema";
 import {
+  PROTECTION_COOKIE_NAME,
+  verifyProtectionToken,
+} from "../../../lib/protection";
+import {
   bundleRemotionProject,
   formatSSE,
   type RenderProgress,
 } from "./helpers";
 import { restoreSnapshot } from "./restore-snapshot";
 
+const getCookieValue = (cookieHeader: string | null, name: string) => {
+  const cookies = cookieHeader?.split(";") ?? [];
+
+  for (const cookie of cookies) {
+    const [cookieName, ...valueParts] = cookie.trim().split("=");
+
+    if (cookieName === name) {
+      return decodeURIComponent(valueParts.join("="));
+    }
+  }
+
+  return undefined;
+};
+
 export async function POST(req: Request) {
+  const protectionToken = getCookieValue(
+    req.headers.get("cookie"),
+    PROTECTION_COOKIE_NAME,
+  );
+
+  if (!(await verifyProtectionToken(protectionToken))) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const encoder = new TextEncoder();
   const stream = new TransformStream();
   const writer = stream.writable.getWriter();

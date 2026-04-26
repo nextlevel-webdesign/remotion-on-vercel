@@ -11,8 +11,8 @@ export const ProgressBar: React.FC<{
 
   return (
     <div>
-      <div className="w-full h-2.5 rounded-md overflow-hidden appearance-none bg-unfocused-border-color mt-2.5 mb-6">
-        <div className="bg-foreground h-2.5" style={fill}></div>
+      <div className="mt-2.5 mb-6 h-2.5 w-full appearance-none overflow-hidden rounded-full bg-white/10">
+        <div className="h-2.5 bg-[#f00036]" style={fill}></div>
       </div>
     </div>
   );
